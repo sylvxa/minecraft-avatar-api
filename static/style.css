@@ -24,7 +24,7 @@ body {
 
 main {
     width: 60vw;
-    min-height: 100vh;
+    /* min-height: 100vh; */
 
     background-image: url("/static/assets/quartz_block_bottom.png");
     background-repeat: repeat;
