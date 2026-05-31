@@ -1,0 +1,145 @@
+html, body {
+    width: 100%;
+    height: 100%;
+
+    margin: 0;
+
+    font-family: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-smooth: never;
+    -webkit-font-smoothing: none;
+}
+
+body {
+    background-image: url("/static/assets/cherry_log.png");
+    background-repeat: repeat;
+    background-size: 32px 32px;
+    image-rendering: pixelated;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    flex-grow: 1;
+}
+
+main {
+    width: 60vw;
+    min-height: 100vh;
+
+    background-image: url("/static/assets/quartz_block_bottom.png");
+    background-repeat: repeat;
+    background-size: 32px 32px;
+    box-shadow: 0 0 5px 5px #101010;
+
+    box-sizing: border-box;
+    padding: 32px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    margin: 0;
+    font-weight: normal;
+}
+
+h1 {
+    font-weight: bold;
+}
+
+ul {
+    margin: 4px 0;
+}
+
+code {
+    font-family: Courier New, Courier, Lucida Sans Typewriter, Lucida Typewriter, monospace;
+}
+
+.demo {
+    margin-bottom: 16px;
+}
+
+@media (max-width: 800px) {
+    main {
+        width: 100vw;
+        padding: 32px;
+    }
+}
+
+.logo {
+    padding-bottom: 16px;
+}
+
+.middle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 4px;
+    gap: 8px;
+}
+
+.title {
+    margin-left: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+}
+
+.title h1 {
+    font-size: 44px;
+    font-weight: bold;
+}
+
+.title h3 {
+    font-size: 20px;
+}
+
+p {
+    margin: 2px 0;
+    font-style: italic;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid black;
+    width: 100%;
+
+    margin: 16px 0;
+}
+
+.endpoint p {
+    display: block;
+}
+
+.endpoint img {
+    background-color: #eee;
+    background-image:
+        linear-gradient(45deg, #AAAAAA 25%, transparent 25%, transparent 75%, #AAAAAA 75%),
+        linear-gradient(45deg, #AAAAAA 25%, transparent 25%, transparent 75%, #AAAAAA 75%);
+    background-size: 30px 30px;
+    background-position: 0 0, 15px 15px;
+
+    width: 96px;
+    height: 96px;
+    border: 2px solid black;
+    padding: 4px;
+}
+
+.url {
+    background-color: #e2ded0;
+}
+
+.left {
+    width: fit-content;
+    float: left;
+}
+
+.right {
+    float: right;
+}
+
+footer a {
+    background-color: #ffefe5;
+    color: #dc987e;
+}

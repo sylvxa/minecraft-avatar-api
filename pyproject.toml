@@ -1,0 +1,12 @@
+[project]
+name = "minecraft-avatar-api"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "cachetools>=7.1.4",
+    "fastapi[standard]>=0.136.3",
+    "mojang>=1.1.0",
+    "pillow>=12.2.0",
+    "requests>=2.34.2",
+    "slowapi>=0.1.9",
+]

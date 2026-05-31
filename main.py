@@ -1,26 +1,36 @@
-import requests
+import base64
+import json
 import re
 import uuid
-import json
-import base64
 from io import BytesIO
 from typing import Annotated
-from fastapi import FastAPI, Query, Path
-from fastapi.responses import StreamingResponse
+
+import requests
 from PIL import Image
+from cachetools import cached, TTLCache
+from fastapi import FastAPI, Query, Path
+from fastapi.responses import StreamingResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 from mojang import API
 from mojang.errors import NotFound
-
-from cachetools import cached, TTLCache
-
-import time
+from slowapi import Limiter
+from slowapi.middleware import SlowAPIMiddleware
+from slowapi.util import get_remote_address
+from starlette.requests import Request
 
 app = FastAPI()
-
-long_cache = TTLCache(maxsize=1024, ttl=60 * 60 * 24) # usernames don't change often
-cache = TTLCache(maxsize=64, ttl=60 * 60)           # but skins do
-
 api = API()
+
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_middleware(SlowAPIMiddleware)
+app.mount("/static", StaticFiles(directory="static", html=True), name="static")
+
+long_cache = TTLCache(maxsize=1024, ttl=60 * 60 * 24 * 7) # usernames don't change often
+cache = TTLCache(maxsize=64, ttl=60 * 60 * 24)            # but skins do
+
+# Defaults
+STEVE_IMAGE = Image.open("steve.png")
 
 # Java skins
 @cached(cache=long_cache)
@@ -55,10 +65,10 @@ def url_to_image(url: str):
 @cached(cache=cache)
 def get_java_skin_cached(uuid: str):
     if uuid is None:
-        uuid = MISSINGNO_UUID
+        return STEVE_IMAGE
 
     profile = api.get_profile(uuid)
-    if profile is None: return None
+    if profile is None: return STEVE_IMAGE
 
     return url_to_image(profile.skin_url)
 
@@ -77,8 +87,10 @@ def get_bedrock_xuid_cached(username: str):
 
 @cached(cache=cache)
 def get_bedrock_skin_cached(xuid: str):
+    if xuid is None: return STEVE_IMAGE
+
     response = requests.get(GEYSER_SKIN_API + xuid)
-    if response.status_code != 200: return None
+    if response.status_code != 200: return STEVE_IMAGE
 
     data = response.json()
     encoded_value = data.get("value")
@@ -99,6 +111,9 @@ def image_to_response(image):
 
 FLOODGATE_UUID_PREFIX = "00000000-0000-0000-"
 def identifier_to_skin(identifier: str, prefix: str):
+    if identifier.endswith(".png"):
+        identifier = identifier[:-4]
+
     if identifier.startswith(prefix):
         prefix_length = len(prefix)
         xuid = get_bedrock_xuid_cached(identifier[prefix_length:])
@@ -112,9 +127,11 @@ def identifier_to_skin(identifier: str, prefix: str):
 BASE_CROP = (8, 8, 16, 16)
 HAT_CROP = (40, 8, 48, 16)
 
-@app.get("/avatar/{identifier}")
+@app.get("/avatar/{identifier}", description="Returns a basic avatar photo of the specified user")
+@limiter.limit("15/minute")
 async def avatar(
-    identifier: Annotated[str, Path(title="Username or UUID of user", max_length=36)], 
+    request: Request,
+    identifier: Annotated[str, Path(title="Username or UUID of user", max_length=36)],
     size: Annotated[int, Query(title="The size in pixels of the resulting image", ge=16, le=512)] = 256,
     hat: Annotated[bool, Query(title="Decides if the hat layer should be rendered")] = True,
     geyser_prefix: Annotated[str, Path(title="Prefix at the start of a username that indicates the user is on bedrock", max_length=13)] = "."):
@@ -133,11 +150,13 @@ async def avatar(
 
     return image_to_response(resized)
 
-@app.get("/portrait/{identifier}")
+@app.get("/portrait/{identifier}", description="Returns a 3D-ish profile photo of the specified user")
+@limiter.limit("15/minute")
 async def portrait(
+    request: Request,
     identifier: Annotated[str, Path(title="Username or UUID of user", max_length=36)], 
     size: Annotated[int, Query(title="The size in pixels of the resulting image", ge=16, le=512)] = 256,
-    inset: Annotated[int, Query(title="How many pixels the bottom layer is sunk", ge=16, le=512)] = 16,
+    inset: Annotated[int, Query(title="How many pixels the bottom layer is sunk", ge=1, le=512)] = 16,
     geyser_prefix: Annotated[str, Path(title="Prefix at the start of a username that indicates the user is on bedrock", max_length=13)] = "."):
 
     skin = identifier_to_skin(identifier, geyser_prefix)
@@ -151,3 +170,12 @@ async def portrait(
     canvas = Image.alpha_composite(canvas, hat_layer)
 
     return image_to_response(canvas)
+
+# Landing page
+@app.get("/")
+async def read_index():
+    return FileResponse("static/index.html")
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    return FileResponse("static/favicon.ico")

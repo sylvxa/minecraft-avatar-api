@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <script src="/static/demo.js" defer></script>
+    <title>headshot.skin</title>
+</head>
+<body>
+    <main>
+        <div class="middle logo">
+            <img src="/static/assets/camera.png" alt="Camera" width="64" height="64">
+            <div class="title">
+                <h1>headshot</h1>
+                <h3>simple dependable Minecraft avatars</h3>
+            </div>
+        </div>
+
+        <h1>endpoints</h1>
+        <p>options are given as query parameters (ex. <code class="url">https://headshot.skin/avatar/sylvxa?<b>size=16</b></code>)</p>
+
+        <form class="demo">
+            <h2>try it out!</h2>
+            <p>put any username or UUID here and click "set"</p>
+            <label for="username" hidden>username</label>
+            <input type="text" name="username" id="username" maxlength="36">
+            <button>set</button>
+        </form>
+
+        <hr>
+
+        <div class="endpoint portrait">
+            <div class="left">
+                <h2>portrait</h2>
+                <p>a 3d-ish headshot of the user</p>
+                <code class="url">https://headshot.skin/portrait/[identifier]</code>
+                <ul>
+                    <li><code>size</code>: Size in pixels of the resulting image (16-512; default 256)</li>
+                    <li><code>inset</code>: How many pixels the bottom layer is sunk (1-512; default 16)</li>
+                    <li><code>geyser_prefix</code>: Username prefix that indicates the user is on bedrock (default ".")</li>
+                </ul>
+            </div>
+            <img src="/portrait/sylvxa" alt="sylvxa's avatar" class="right">
+        </div>
+
+        <hr>
+
+        <div class="endpoint avatar">
+            <div class="left">
+                <h2>simple avatar</h2>
+                <p>classic 8x8 headshot</p>
+                <code class="url">https://headshot.skin/avatar/[identifier]</code>
+                <ul>
+                    <li><code>size</code>: Size in pixels of the resulting image (16-512; default 256)</li>
+                    <li><code>hat</code>: Whether the second layer is rendered (True or False; default True)</li>
+                    <li><code>geyser_prefix</code>: Username prefix that indicates the user is on bedrock (default ".")</li>
+                </ul>
+            </div>
+            <img src="/avatar/sylvxa" alt="sylvxa's avatar" class="right">
+        </div>
+
+        <hr>
+
+        <h1>notes</h1>
+        <ul>
+            <li>each endpoint is limited at 15 requests per minute</li>
+            <li>usernames are cached for 7 days, and skins are cached for 24 hours</li>
+            <li>UUIDs are very much preferred, and will result in faster requests</li>
+            <li>invalid requests will return a "steve" skin</li>
+        </ul>
+
+        <hr>
+
+        <footer>
+            made with &lt;3 by <a href="https://sylvie.lol" target="_blank">sylvie</a>
+        </footer>
+    </main>
+</body>
+</html>
