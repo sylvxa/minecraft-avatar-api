@@ -5,8 +5,6 @@ html, body {
     margin: 0;
 
     font-family: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    font-smooth: never;
-    -webkit-font-smoothing: none;
 }
 
 body {
@@ -19,12 +17,11 @@ body {
     flex-direction: column;
     align-items: center;
 
-    flex-grow: 1;
+    overflow-x: hidden;
 }
 
 main {
     width: 60vw;
-    /* min-height: 100vh; */
 
     background-image: url("/static/assets/quartz_block_bottom.png");
     background-repeat: repeat;
@@ -53,7 +50,8 @@ ul {
 }
 
 code {
-    font-family: Courier New, Courier, Lucida Sans Typewriter, Lucida Typewriter, monospace;
+    font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+    word-break: break-all;
 }
 
 .demo {
@@ -62,8 +60,8 @@ code {
 
 @media (max-width: 800px) {
     main {
-        width: 100vw;
-        padding: 32px;
+        width: 100% !important;
+        padding: 20px;
     }
 }
 
@@ -113,17 +111,8 @@ hr {
 }
 
 .endpoint img {
-    background-color: #eee;
-    background-image:
-        linear-gradient(45deg, #AAAAAA 25%, transparent 25%, transparent 75%, #AAAAAA 75%),
-        linear-gradient(45deg, #AAAAAA 25%, transparent 25%, transparent 75%, #AAAAAA 75%);
-    background-size: 30px 30px;
-    background-position: 0 0, 15px 15px;
-
     width: 96px;
     height: 96px;
-    border: 2px solid black;
-    padding: 4px;
 }
 
 .url {
